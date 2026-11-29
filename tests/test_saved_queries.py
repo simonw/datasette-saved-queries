@@ -90,3 +90,14 @@ async def test_save_query_authenticated_actor(ds):
 async def test_dont_crash_on_immutable_database(db_path):
     ds = Datasette([], immutables=[db_path])
     await ds.invoke_startup()
+
+
+@pytest.mark.asyncio
+async def test_saved_queries_in_name_order(ds):
+    await ds.invoke_startup()
+    await ds.get_database("data").execute_write(
+        "insert into saved_queries(name, sql) values ('z_last', 'select 2'), "
+        "('a_first', 'select 1')", block=True
+    )
+    queries = await ds.get_canned_queries("data", None)
+    assert list(queries) == ["a_first", "z_last", "save_query"]
