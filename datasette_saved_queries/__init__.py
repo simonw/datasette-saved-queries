@@ -46,7 +46,9 @@ def canned_queries(datasette, database):
         if await db.table_exists("saved_queries"):
             queries = {
                 row["name"]: {"sql": row["sql"]}
-                for row in await db.execute("select name, sql from saved_queries")
+                for row in await db.execute(
+                    "select name, sql from saved_queries order by name"
+                )
             }
             queries.update(
                 {
